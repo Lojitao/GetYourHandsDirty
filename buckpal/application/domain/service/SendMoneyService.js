@@ -15,8 +15,8 @@ class SendMoneyService {
   sendMoney(command) {
     const { sourceAccountId, targetAccountId, amount } = command;
 
-    const source = this.accountPort.loadAccount(sourceAccountId);
-    const target = this.accountPort.loadAccount(targetAccountId);
+    const source = this.requireAccountExists(sourceAccountId);
+    const target = this.requireAccountExists(targetAccountId);
 
     const ok = source.sendMoneyTo(target, Money.of(amount));
     if (!ok) return false;
@@ -24,6 +24,14 @@ class SendMoneyService {
     this.accountPort.updateAccountState(source);
     this.accountPort.updateAccountState(target);
     return true;
+  }
+
+  requireAccountExists(accountId) {
+    const account = this.accountPort.loadAccount(accountId);
+    if (!account) {
+      throw new Error(`Account not found: ${accountId}`);
+    }
+    return account;
   }
 }
 

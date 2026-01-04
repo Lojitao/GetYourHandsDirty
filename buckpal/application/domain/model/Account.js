@@ -5,12 +5,17 @@ class Account {
     this.id = id;
     this.balance = balance; // Money
   }
-
-  withdraw(money) {
+  //提款(扣款)：從帳戶餘額扣掉金額（若會透支則失敗）
+  withdraw(money) {// sendMoneyTo 會呼叫這裡，負責檢查是否可扣款並更新餘額
+    if (!this.mayWithdraw(money)) return false;
     const next = this.balance.minus(money);
-    if (next.isNegative()) return false;
     this.balance = next;
     return true;
+  }
+
+  mayWithdraw(money) {
+    const next = this.balance.minus(money);
+    return !next.isNegative();
   }
 
   deposit(money) {
