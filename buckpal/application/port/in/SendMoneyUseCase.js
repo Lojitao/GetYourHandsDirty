@@ -1,9 +1,4 @@
-/**輸入介面 
- * @typedef {Object} SendMoneyCommand
- * @property {string} sourceAccountId
- * @property {string} targetAccountId
- * @property {number} amount
- */
+const { SendMoneyCommand } = require("./SendMoneyCommand");
 
 /**
  * Input Port (Use Case)

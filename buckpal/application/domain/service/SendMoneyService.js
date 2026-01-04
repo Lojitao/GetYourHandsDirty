@@ -9,7 +9,7 @@ class SendMoneyService {
   }
 
   /**
-   * @param {import("../../port/in/SendMoneyUseCase").SendMoneyCommand} command
+   * @param {import("../../port/in/SendMoneyCommand").SendMoneyCommand} command
    * @returns {boolean}
    */
   sendMoney(command) {
