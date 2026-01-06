@@ -1,6 +1,6 @@
 import { Account } from "../../domain/model/Account";
 
-/**
+/** <<interface>>Repository
  * Output Port
  *
  * 注意：為了讓 demo 最精簡，UpdateAccountStatePort 同時放 load + update。
