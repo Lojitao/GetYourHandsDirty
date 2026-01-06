@@ -1,18 +1,16 @@
-const { SelfValidating } = require("../../../common/SelfValidating");
-const { Money } = require("../../../common/Money");
+import { SelfValidating } from "../../../common/SelfValidating";
 
 /**
  * Input Model for the "Send Money" Use Case.
  * It validates itself upon construction to ensure the application core
  * never receives invalid data.
  */
-class SendMoneyCommand extends SelfValidating {
-  /**
-   * @param {string} sourceAccountId
-   * @param {string} targetAccountId
-   * @param {number} amount
-   */
-  constructor(sourceAccountId, targetAccountId, amount) {
+export class SendMoneyCommand extends SelfValidating {
+  readonly sourceAccountId: string;
+  readonly targetAccountId: string;
+  readonly amount: number;
+
+  constructor(sourceAccountId: string, targetAccountId: string, amount: number) {
     super();
     this.sourceAccountId = sourceAccountId;
     this.targetAccountId = targetAccountId;
@@ -20,13 +18,13 @@ class SendMoneyCommand extends SelfValidating {
 
     // 對應 Java：在建構子內驗證，確保無效物件不會被建立。
     this.validateSelf();
-    
+
     // Make it immutable
     Object.freeze(this);
   }
 
-  validateSelf() {
-    // JS 沒有 Bean Validation 註解；具體規則/schema 放在這裡
+  validateSelf(): void {
+    // JS/TS 沒有 Bean Validation 註解；具體規則/schema 放在這裡
     //（例如替這個 command 定義一個 Zod schema）。
     if (!this.sourceAccountId) {
       throw new Error("sourceAccountId must not be null");
@@ -40,10 +38,8 @@ class SendMoneyCommand extends SelfValidating {
     if (this.amount <= 0) {
       throw new Error("amount must be greater than zero");
     }
-    
+
     // 在 Java 中 SelfValidating 會跑 validator；這裡保留成 hook。
     super.validateSelf();
   }
 }
-
-module.exports = { SendMoneyCommand };
