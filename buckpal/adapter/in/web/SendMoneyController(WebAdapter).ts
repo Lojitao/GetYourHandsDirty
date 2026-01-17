@@ -1,5 +1,5 @@
-import { SendMoneyCommand } from "../../../application/port/in/SendMoneyCommand";
-import { SendMoneyUseCase } from "../../../application/port/in/SendMoneyUseCase";
+import { SendMoneyCommand } from "../../../application/port/in/SendMoneyCommand(InputModel)";
+import { SendMoneyUseCase } from "../../../application/port/in/SendMoneyUseCase(InputPort)";
 
 type SendMoneyRequest = {
   from: string;

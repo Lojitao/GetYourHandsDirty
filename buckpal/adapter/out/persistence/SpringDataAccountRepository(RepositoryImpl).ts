@@ -1,4 +1,4 @@
-import { Account } from "../../../application/domain/model/Account";
+import { Account } from "../../../application/domain/model/Account(Entity)";
 
 export class SpringDataAccountRepository {
   private readonly store: Map<string, Account>;
@@ -21,7 +21,7 @@ export class SpringDataAccountRepository {
   dump(): Array<{ id: string; balance: number }> {
     return Array.from(this.store.values()).map(a => ({
       id: a.id,
-      balance: a.balance.amount,
+      balance: a.calculateBalance().amount,
     }));
   }
 }

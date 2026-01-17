@@ -1,4 +1,4 @@
-import { SelfValidating } from "../../../common/SelfValidating";
+import { SelfValidating } from "../../../common/SelfValidating(Base)";
 
 /**
  * Input Model for the "Send Money" Use Case.

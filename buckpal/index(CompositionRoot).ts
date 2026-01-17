@@ -1,8 +1,8 @@
-import { SendMoneyController } from "./adapter/in/web/SendMoneyController";
-import { AccountPersistenceAdapter } from "./adapter/out/persistence/AccountPersistenceAdapter";
-import { SpringDataAccountRepository } from "./adapter/out/persistence/SpringDataAccountRepository";
-import { Account } from "./application/domain/model/Account";
-import { SendMoneyService } from "./application/domain/service/SendMoneyService";
+import { SendMoneyController } from "./adapter/in/web/SendMoneyController(WebAdapter)";
+import { AccountPersistenceAdapter } from "./adapter/out/persistence/AccountPersistenceAdapter(PersistenceAdapter)";
+import { SpringDataAccountRepository } from "./adapter/out/persistence/SpringDataAccountRepository(RepositoryImpl)";
+import { Account } from "./application/domain/model/Account(Entity)";
+import { SendMoneyService } from "./application/domain/service/SendMoneyService(ApplicationService)";
 
 // seed
 const a1 = Account.create("A-1", 100);
@@ -11,7 +11,10 @@ const a2 = Account.create("A-2", 10);
 // wiring (composition root)
 const accountRepository = new SpringDataAccountRepository([a1, a2]);
 const accountPersistenceAdapter = new AccountPersistenceAdapter(accountRepository);
-const sendMoneyService = new SendMoneyService(accountPersistenceAdapter);
+const sendMoneyService = new SendMoneyService(
+  accountPersistenceAdapter,
+  accountPersistenceAdapter
+);
 const controller = new SendMoneyController(sendMoneyService);
 
 // run
