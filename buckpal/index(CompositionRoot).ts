@@ -1,44 +1,69 @@
+import { GetAccountBalanceController } from "./adapter/in/web/GetAccountBalanceController(WebAdapter)";
 import { SendMoneyController } from "./adapter/in/web/SendMoneyController(WebAdapter)";
 import { AccountPersistenceAdapter } from "./adapter/out/persistence/AccountPersistenceAdapter(PersistenceAdapter)";
 import type { AccountRepository } from "./adapter/out/persistence/AccountRepository(RepositoryInterface)";
 import { SpringDataAccountRepository } from "./adapter/out/persistence/SpringDataAccountRepository(RepositoryImpl)";
 import { Account } from "./application/domain/model/Account(Entity)";
+import { GetAccountBalanceService } from "./application/domain/service/GetAccountBalanceService(ApplicationService)";
 import { SendMoneyService } from "./application/domain/service/SendMoneyService(ApplicationService)";
+import type { GetAccountBalanceUseCase } from "./application/port/in/GetAccountBalanceUseCase(InputPort)";
 import type { SendMoneyUseCase } from "./application/port/in/SendMoneyUseCase(InputPort)";
 import type { LoadAccountPort } from "./application/port/out/LoadAccountPort(OutputPort)";
 import type { UpdateAccountStatePort } from "./application/port/out/UpdateAccountStatePort(OutputPort)";
 
-// Composition Root：建立物件圖並注入依賴
-// 建立種子資料（Domain）
-const a1 = Account.create("A-1", 100);
-const a2 = Account.create("A-2", 10);
+// Composition Root：建立物件圖並注入依賴。
 
-// 基礎設施 Repository（in-memory）
-const accountRepository: AccountRepository = new SpringDataAccountRepository([
-  a1,
-  a2,
-]);
+// 1) 建立領域層種子資料
+const seedAccounts = [Account.create("A-1", 100), Account.create("A-2", 10)];
 
-// 輸出 Adapter：實作持久化的 Output Port
+// 2) 持久化設定（輸出 Adapter）
+const accountRepository: AccountRepository = new SpringDataAccountRepository(seedAccounts);
 const accountPersistenceAdapter = new AccountPersistenceAdapter(accountRepository);
 const loadAccountPort: LoadAccountPort = accountPersistenceAdapter;
 const updateAccountStatePort: UpdateAccountStatePort = accountPersistenceAdapter;
 
-// Use case Service：實作 Input Port
-const sendMoneyUseCase: SendMoneyUseCase = new SendMoneyService(
-  loadAccountPort,
-  updateAccountStatePort
-);
-// 輸入 Adapter：使用 Use Case
-const controller = new SendMoneyController(sendMoneyUseCase);
+// 3) Use Case（輸入 Port）
+const useCases: {
+  sendMoney: SendMoneyUseCase;
+  getAccountBalance: GetAccountBalanceUseCase;
+} = {
+  sendMoney: new SendMoneyService(loadAccountPort, updateAccountStatePort),
+  getAccountBalance: new GetAccountBalanceService(loadAccountPort),
+};
 
-// Demo 執行
+// 4) Web Adapter（Controller）
+const controllers = {
+  sendMoney: new SendMoneyController(useCases.sendMoney),
+  getAccountBalance: new GetAccountBalanceController(useCases.getAccountBalance),
+};
+
+// 5) Demo 執行
 console.log("Before:", accountRepository.dump());
 
-const resp1 = controller.handle({ from: "A-1", to: "A-2", amount: 30 });
+const authHeaders = { authorization: "demo-token" };
+
+const balanceBefore = controllers.getAccountBalance.handle({
+  headers: authHeaders,
+  params: { accountId: "A-1" },
+});
+console.log("Balance Before:", balanceBefore);
+
+const resp1 = controllers.sendMoney.handle({
+  headers: authHeaders,
+  body: { from: "A-1", to: "A-2", amount: "30" },
+});
 console.log("Resp1:", resp1);
 console.log("After Resp1:", accountRepository.dump());
 
-const resp2 = controller.handle({ from: "A-2", to: "A-1", amount: 999 });
+const balanceAfter = controllers.getAccountBalance.handle({
+  headers: authHeaders,
+  params: { accountId: "A-1" },
+});
+console.log("Balance After:", balanceAfter);
+
+const resp2 = controllers.sendMoney.handle({
+  headers: authHeaders,
+  body: { from: "A-2", to: "A-1", amount: "999" },
+});
 console.log("Resp2:", resp2);
 console.log("After Resp2:", accountRepository.dump());

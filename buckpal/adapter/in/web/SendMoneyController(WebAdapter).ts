@@ -1,11 +1,13 @@
-import { validateSendMoneyCommand } from "../../../application/port/in/SendMoneyCommand(InputModel)";
+import {
+  validateSendMoneyRequest,
+  type SendMoneyRequest,
+} from "./SendMoneyRequest(WebModel)";
 import type { SendMoneyCommand } from "../../../application/port/in/SendMoneyCommand(InputModel)";
 import type { SendMoneyUseCase } from "../../../application/port/in/SendMoneyUseCase(InputPort)";
 
-interface SendMoneyRequest {
-  from: string;
-  to: string;
-  amount: number;
+interface SendMoneyHttpRequest {
+  readonly headers: Record<string, string | undefined>;
+  readonly body: SendMoneyRequest;
 }
 
 interface HttpResponse {
@@ -20,15 +22,20 @@ export class SendMoneyController {
     this.sendMoneyUseCase = sendMoneyUseCase;
   }
 
-  // 模擬 HTTP handler：requestBody 就像 JSON body
-  handle(requestBody: SendMoneyRequest): HttpResponse {
+  handle(request: SendMoneyHttpRequest): HttpResponse {
+    if (!this.isAuthorized(request.headers)) {
+      return { status: 401, body: { error: "Unauthorized" } };
+    }
+
     try {
+      validateSendMoneyRequest(request.body);
+      const amount = this.parseAmount(request.body.amount);
+
       const command: SendMoneyCommand = {
-        sourceAccountId: requestBody.from,
-        targetAccountId: requestBody.to,
-        amount: requestBody.amount,
+        sourceAccountId: request.body.from,
+        targetAccountId: request.body.to,
+        amount,
       };
-      validateSendMoneyCommand(command);
 
       const ok = this.sendMoneyUseCase.sendMoney(command);
 
@@ -39,5 +46,17 @@ export class SendMoneyController {
       const message = error instanceof Error ? error.message : String(error);
       return { status: 400, body: { error: message } };
     }
+  }
+
+  private isAuthorized(headers: Record<string, string | undefined>): boolean {
+    return Boolean(headers.authorization);
+  }
+
+  private parseAmount(rawAmount: string): number {
+    const amount = Number(rawAmount);
+    if (!Number.isFinite(amount)) {
+      throw new Error("amount must be a number");
+    }
+    return amount;
   }
 }

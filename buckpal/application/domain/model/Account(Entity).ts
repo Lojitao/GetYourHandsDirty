@@ -30,12 +30,13 @@ export class Account implements IAccount {
   }
 
   calculateBalance(): IMoney {
+    // 目前餘額 = 基準餘額 + 交易視窗的淨變動。
     return this.baselineBalance.plus(
       this.activityWindow.calculateBalance(this.id)
     );
   }
 
-  // Withdraw: add an outgoing activity if the balance allows it.
+  // 提款：餘額足夠時新增一筆轉出活動。
   withdraw(money: IMoney, targetAccountId: string): boolean {
     if (!this.mayWithdraw(money)) return false;
     const withdrawal = new Activity(
@@ -49,11 +50,13 @@ export class Account implements IAccount {
     return true;
   }
 
+  // 檢查扣款後餘額是否仍為非負數。
   mayWithdraw(money: IMoney): boolean {
     const next = this.calculateBalance().minus(money);
     return !next.isNegative();
   }
 
+  // 入帳：新增一筆轉入活動。
   deposit(money: IMoney, sourceAccountId: string): void {
     const deposit = new Activity(
       this.id,
@@ -65,12 +68,14 @@ export class Account implements IAccount {
     this.activityWindow.addActivity(deposit);
   }
 
+  // 轉帳：先提款成功才會在對方帳戶入帳。
   sendMoneyTo(targetAccount: IAccount, money: IMoney): boolean {
     if (!this.withdraw(money, targetAccount.id)) return false;
     targetAccount.deposit(money, this.id);
     return true;
   }
 
+  // 建立帳戶的便利工廠方法。
   static create(id: string, balanceInt: number): IAccount {
     return new Account(id, Money.of(balanceInt), new ActivityWindow());
   }

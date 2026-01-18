@@ -1,5 +1,8 @@
 import { Money } from "../../../common/Money(ValueObject)";
-import type { SendMoneyCommand } from "../../port/in/SendMoneyCommand(InputModel)";
+import {
+  validateSendMoneyCommand,
+  type SendMoneyCommand,
+} from "../../port/in/SendMoneyCommand(InputModel)";
 import type { SendMoneyUseCase } from "../../port/in/SendMoneyUseCase(InputPort)";
 import type { LoadAccountPort } from "../../port/out/LoadAccountPort(OutputPort)";
 import type { UpdateAccountStatePort } from "../../port/out/UpdateAccountStatePort(OutputPort)";
@@ -18,6 +21,8 @@ export class SendMoneyService implements SendMoneyUseCase {
   }
 
   sendMoney(command: SendMoneyCommand): boolean {
+    validateSendMoneyCommand(command);
+
     const { sourceAccountId, targetAccountId, amount } = command;
 
     const source = this.requireAccountExists(sourceAccountId);

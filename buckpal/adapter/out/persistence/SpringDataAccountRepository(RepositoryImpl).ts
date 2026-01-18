@@ -22,6 +22,7 @@ export class SpringDataAccountRepository implements AccountRepository {
     this.store.set(account.id, account);
   }
 
+  // 取得目前帳戶的快照資料，方便 Demo 或測試檢視。
   dump(): AccountSnapshot[] {
     return Array.from(this.store.values()).map(a => ({
       id: a.id,
