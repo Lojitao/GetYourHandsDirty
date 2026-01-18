@@ -1,23 +1,30 @@
-export class Money {
+import { assertInteger } from "./SelfValidating(Base)";
+
+export interface IMoney {
+  readonly amount: number;
+  plus(other: IMoney): IMoney;
+  minus(other: IMoney): IMoney;
+  isNegative(): boolean;
+}
+
+export class Money implements IMoney {
   readonly amount: number;
 
   constructor(amount: number) {
-    if (!Number.isInteger(amount)) {
-      throw new Error("Money amount must be integer");
-    }
+    assertInteger(amount, "Money amount must be integer");
     this.amount = amount;
     Object.freeze(this);
   }
 
-  static of(amount: number): Money {
+  static of(amount: number): IMoney {
     return new Money(amount);
   }
 
-  plus(other: Money): Money {
+  plus(other: IMoney): IMoney {
     return Money.of(this.amount + other.amount);
   }
 
-  minus(other: Money): Money {
+  minus(other: IMoney): IMoney {
     return Money.of(this.amount - other.amount);
   }
 

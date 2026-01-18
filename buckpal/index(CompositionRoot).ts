@@ -1,5 +1,6 @@
 import { SendMoneyController } from "./adapter/in/web/SendMoneyController(WebAdapter)";
 import { AccountPersistenceAdapter } from "./adapter/out/persistence/AccountPersistenceAdapter(PersistenceAdapter)";
+import type { AccountRepository } from "./adapter/out/persistence/AccountRepository(RepositoryInterface)";
 import { SpringDataAccountRepository } from "./adapter/out/persistence/SpringDataAccountRepository(RepositoryImpl)";
 import { Account } from "./application/domain/model/Account(Entity)";
 import { SendMoneyService } from "./application/domain/service/SendMoneyService(ApplicationService)";
@@ -13,7 +14,10 @@ const a1 = Account.create("A-1", 100);
 const a2 = Account.create("A-2", 10);
 
 // 基礎設施 Repository（in-memory）
-const accountRepository = new SpringDataAccountRepository([a1, a2]);
+const accountRepository: AccountRepository = new SpringDataAccountRepository([
+  a1,
+  a2,
+]);
 
 // 輸出 Adapter：實作持久化的 Output Port
 const accountPersistenceAdapter = new AccountPersistenceAdapter(accountRepository);

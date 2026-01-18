@@ -1,18 +1,23 @@
-import { Money } from "../../../common/Money(ValueObject)";
-import { Activity } from "./Activity(Entity)";
+import { Money, type IMoney } from "../../../common/Money(ValueObject)";
+import type { IActivity } from "./Activity(Entity)";
 
-export class ActivityWindow {
-  private readonly activities: Activity[];
+export interface IActivityWindow {
+  addActivity(activity: IActivity): void;
+  calculateBalance(accountId: string): IMoney;
+}
 
-  constructor(activities: Activity[] = []) {
+export class ActivityWindow implements IActivityWindow {
+  private readonly activities: IActivity[];
+
+  constructor(activities: IActivity[] = []) {
     this.activities = [...activities];
   }
 
-  addActivity(activity: Activity): void {
+  addActivity(activity: IActivity): void {
     this.activities.push(activity);
   }
 
-  calculateBalance(accountId: string): Money {
+  calculateBalance(accountId: string): IMoney {
     let balance = Money.of(0);
     for (const activity of this.activities) {
       if (activity.sourceAccountId === accountId) {

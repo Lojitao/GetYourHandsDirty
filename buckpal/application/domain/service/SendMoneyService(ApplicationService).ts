@@ -1,9 +1,9 @@
 import { Money } from "../../../common/Money(ValueObject)";
-import { SendMoneyCommand } from "../../port/in/SendMoneyCommand(InputModel)";
-import { SendMoneyUseCase } from "../../port/in/SendMoneyUseCase(InputPort)";
-import { LoadAccountPort } from "../../port/out/LoadAccountPort(OutputPort)";
-import { UpdateAccountStatePort } from "../../port/out/UpdateAccountStatePort(OutputPort)";
-import { Account } from "../model/Account(Entity)";
+import type { SendMoneyCommand } from "../../port/in/SendMoneyCommand(InputModel)";
+import type { SendMoneyUseCase } from "../../port/in/SendMoneyUseCase(InputPort)";
+import type { LoadAccountPort } from "../../port/out/LoadAccountPort(OutputPort)";
+import type { UpdateAccountStatePort } from "../../port/out/UpdateAccountStatePort(OutputPort)";
+import type { IAccount } from "../model/Account(Entity)";
 
 export class SendMoneyService implements SendMoneyUseCase {
   private readonly loadAccountPort: LoadAccountPort;
@@ -31,7 +31,7 @@ export class SendMoneyService implements SendMoneyUseCase {
     return true;
   }
 
-  private requireAccountExists(accountId: string): Account {
+  private requireAccountExists(accountId: string): IAccount {
     const account = this.loadAccountPort.loadAccount(accountId);
     if (account === null) {
       throw new Error(`Account not found: ${accountId}`);

@@ -1,24 +1,28 @@
-import { Account } from "../../../application/domain/model/Account(Entity)";
+import type { IAccount } from "../../../application/domain/model/Account(Entity)";
+import type {
+  AccountRepository,
+  AccountSnapshot,
+} from "./AccountRepository(RepositoryInterface)";
 
-export class SpringDataAccountRepository {
-  private readonly store: Map<string, Account>;
+export class SpringDataAccountRepository implements AccountRepository {
+  private readonly store: Map<string, IAccount>;
 
-  constructor(initialAccounts: Account[] = []) {
+  constructor(initialAccounts: IAccount[] = []) {
     this.store = new Map();
     for (const acc of initialAccounts) {
       this.store.set(acc.id, acc);
     }
   }
 
-  findById(id: string): Account | null {
+  findById(id: string): IAccount | null {
     return this.store.get(id) || null;
   }
 
-  save(account: Account): void {
+  save(account: IAccount): void {
     this.store.set(account.id, account);
   }
 
-  dump(): Array<{ id: string; balance: number }> {
+  dump(): AccountSnapshot[] {
     return Array.from(this.store.values()).map(a => ({
       id: a.id,
       balance: a.calculateBalance().amount,

@@ -1,4 +1,4 @@
-import { SendMoneyCommand } from "./SendMoneyCommand(InputModel)";
+import type { SendMoneyCommand } from "./SendMoneyCommand(InputModel)";
 
 /**
  * Input Port (Use Case)

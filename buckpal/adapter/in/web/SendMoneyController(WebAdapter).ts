@@ -1,16 +1,17 @@
-import { SendMoneyCommand } from "../../../application/port/in/SendMoneyCommand(InputModel)";
-import { SendMoneyUseCase } from "../../../application/port/in/SendMoneyUseCase(InputPort)";
+import { validateSendMoneyCommand } from "../../../application/port/in/SendMoneyCommand(InputModel)";
+import type { SendMoneyCommand } from "../../../application/port/in/SendMoneyCommand(InputModel)";
+import type { SendMoneyUseCase } from "../../../application/port/in/SendMoneyUseCase(InputPort)";
 
-type SendMoneyRequest = {
+interface SendMoneyRequest {
   from: string;
   to: string;
   amount: number;
-};
+}
 
-type HttpResponse = {
+interface HttpResponse {
   status: number;
   body: { message: string } | { error: string };
-};
+}
 
 export class SendMoneyController {
   private readonly sendMoneyUseCase: SendMoneyUseCase;
@@ -22,11 +23,12 @@ export class SendMoneyController {
   // 模擬 HTTP handler：requestBody 就像 JSON body
   handle(requestBody: SendMoneyRequest): HttpResponse {
     try {
-      const command = new SendMoneyCommand(
-        requestBody.from,
-        requestBody.to,
-        requestBody.amount
-      );
+      const command: SendMoneyCommand = {
+        sourceAccountId: requestBody.from,
+        targetAccountId: requestBody.to,
+        amount: requestBody.amount,
+      };
+      validateSendMoneyCommand(command);
 
       const ok = this.sendMoneyUseCase.sendMoney(command);
 
