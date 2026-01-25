@@ -1,6 +1,6 @@
-import { Account, type IAccount } from "../../../../application/domain/model/Account(Entity)";
-import { Activity, type IActivity } from "../../../../application/domain/model/Activity(Entity)";
-import { ActivityWindow } from "../../../../application/domain/model/ActivityWindow(ValueObject)";
+import { Account, type IAccount } from "../../../../domain/entity/Account(Entity)";
+import { Activity, type IActivity } from "../../../../domain/entity/Activity(Entity)";
+import { ActivityWindow } from "../../../../domain/value-object/ActivityWindow(ValueObject)";
 import { Money } from "../../../../common/Money(ValueObject)";
 import type { AccountPersistenceEntity } from "../model/AccountPersistenceEntity(PersistenceModel)";
 import type { ActivityPersistenceEntity } from "../model/ActivityPersistenceEntity(PersistenceModel)";

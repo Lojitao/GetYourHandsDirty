@@ -1,4 +1,4 @@
-import type { IAccount } from "../../../../application/domain/model/Account(Entity)";
+import type { IAccount } from "../../../../domain/entity/Account(Entity)";
 import type { LoadAccountPort } from "../../../../application/port/out/LoadAccountPort(OutputPort)";
 import type { UpdateAccountStatePort } from "../../../../application/port/out/UpdateAccountStatePort(OutputPort)";
 import type { IAccountMapper } from "../mapper/AccountMapper(Mapper)";

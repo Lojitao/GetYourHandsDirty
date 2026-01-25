@@ -1,4 +1,4 @@
-import type { IAccount } from "../../domain/model/Account(Entity)";
+import type { IAccount } from "../../../domain/entity/Account(Entity)";
 
 /** <<interface>>Repository
  * Output Port

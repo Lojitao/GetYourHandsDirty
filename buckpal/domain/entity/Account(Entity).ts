@@ -1,7 +1,7 @@
-import { Money, type IMoney } from "../../../common/Money(ValueObject)";
+import { Money, type IMoney } from "../../common/Money(ValueObject)";
 import { Activity } from "./Activity(Entity)";
-import { ActivityWindow } from "./ActivityWindow(ValueObject)";
-import type { IActivityWindow } from "./ActivityWindow(ValueObject)";
+import { ActivityWindow } from "../value-object/ActivityWindow(ValueObject)";
+import type { IActivityWindow } from "../value-object/ActivityWindow(ValueObject)";
 
 export interface IAccount {
   id: string; // 帳戶識別碼

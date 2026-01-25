@@ -1,4 +1,4 @@
-import type { IMoney } from "../../../common/Money(ValueObject)";
+import type { IMoney } from "../../common/Money(ValueObject)";
 
 export interface IActivity {
   readonly id: string | null;

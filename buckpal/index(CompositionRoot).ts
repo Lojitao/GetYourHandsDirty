@@ -11,8 +11,8 @@ import type { ActivityRepository } from "./adapter/out/persistence/repository/Ac
 import type { ActivityPersistenceEntity } from "./adapter/out/persistence/model/ActivityPersistenceEntity(PersistenceModel)";
 import { ActivityRepositoryInMemory } from "./adapter/out/persistence/repository/ActivityRepository.InMemory";
 import { AccountRepositoryInMemory } from "./adapter/out/persistence/repository/AccountRepository.InMemory";
-import { GetAccountBalanceService } from "./application/domain/service/GetAccountBalanceService(ApplicationService)";
-import { SendMoneyService } from "./application/domain/service/SendMoneyService(ApplicationService)";
+import { GetAccountBalanceService } from "./application/service/GetAccountBalanceService(ApplicationService)";
+import { SendMoneyService } from "./application/service/SendMoneyService(ApplicationService)";
 import type { GetAccountBalanceUseCase } from "./application/port/in/GetAccountBalanceUseCase(InputPort)";
 import type { SendMoneyUseCase } from "./application/port/in/SendMoneyUseCase(InputPort)";
 import type { LoadAccountPort } from "./application/port/out/LoadAccountPort(OutputPort)";

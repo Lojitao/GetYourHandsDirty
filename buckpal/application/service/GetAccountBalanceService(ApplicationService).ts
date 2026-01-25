@@ -1,10 +1,10 @@
 import {
   validateGetAccountBalanceQuery,
   type GetAccountBalanceQuery,
-} from "../../port/in/GetAccountBalanceQuery(InputModel)";
-import type { GetAccountBalanceUseCase } from "../../port/in/GetAccountBalanceUseCase(InputPort)";
-import type { LoadAccountPort } from "../../port/out/LoadAccountPort(OutputPort)";
-import type { IAccount } from "../model/Account(Entity)";
+} from "../port/in/GetAccountBalanceQuery(InputModel)";
+import type { GetAccountBalanceUseCase } from "../port/in/GetAccountBalanceUseCase(InputPort)";
+import type { LoadAccountPort } from "../port/out/LoadAccountPort(OutputPort)";
+import type { IAccount } from "../../domain/entity/Account(Entity)";
 import { getBaselineDate } from "./ActivityWindowHelper";
 
 export class GetAccountBalanceService implements GetAccountBalanceUseCase {

@@ -1,5 +1,5 @@
-import { Money, type IMoney } from "../../../common/Money(ValueObject)";
-import type { IActivity } from "./Activity(Entity)";
+import { Money, type IMoney } from "../../common/Money(ValueObject)";
+import type { IActivity } from "../entity/Activity(Entity)";
 
 export interface IActivityWindow {
   addActivity(activity: IActivity): void;
