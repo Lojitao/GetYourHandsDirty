@@ -4,5 +4,5 @@ import type { IAccount } from "../../domain/model/Account(Entity)";
  * Output Port
  */
 export interface LoadAccountPort {
-  loadAccount(accountId: string): IAccount | null;
+  loadAccount(accountId: string, baselineDate: Date): IAccount | null;
 }

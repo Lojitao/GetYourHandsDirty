@@ -34,14 +34,18 @@ flowchart LR
   end
 
   subgraph AdaptersOut["Output Adapters"]
-    AccountPersistenceAdapter["AccountPersistenceAdapter (Persistence Adapter)\n`adapter/out/persistence/AccountPersistenceAdapter(PersistenceAdapter).ts`"]
-    SpringDataAccountRepository["SpringDataAccountRepository (Repository Impl)\n`adapter/out/persistence/SpringDataAccountRepository(RepositoryImpl).ts`"]
+    AccountPersistenceAdapter["AccountPersistenceAdapter (Persistence Adapter)\n`adapter/out/persistence/adapter/AccountPersistenceAdapter(PersistenceAdapter).ts`"]
+    AccountRepositoryInMemory["AccountRepositoryInMemory (Repository Impl)\n`adapter/out/persistence/repository/AccountRepository.InMemory.ts`"]
+    ActivityRepositoryInMemory["ActivityRepositoryInMemory (Repository Impl)\n`adapter/out/persistence/repository/ActivityRepository.InMemory.ts`"]
+    AccountMapper["AccountMapper (Mapper)\n`adapter/out/persistence/mapper/AccountMapper(Mapper).ts`"]
   end
 
   CompositionRoot -->|wires| WebAdapter
   CompositionRoot -->|wires| SendMoneyService
   CompositionRoot -->|wires| AccountPersistenceAdapter
-  CompositionRoot -->|wires| SpringDataAccountRepository
+  CompositionRoot -->|wires| AccountRepositoryInMemory
+  CompositionRoot -->|wires| ActivityRepositoryInMemory
+  CompositionRoot -->|wires| AccountMapper
 
   WebAdapter -->|calls| SendMoneyUseCase
   SendMoneyUseCase -->|input| SendMoneyCommand
@@ -56,7 +60,9 @@ flowchart LR
   SendMoneyService -->|uses| UpdateAccountStatePort
   AccountPersistenceAdapter -.->|implements| LoadAccountPort
   AccountPersistenceAdapter -.->|implements| UpdateAccountStatePort
-  AccountPersistenceAdapter -->|uses| SpringDataAccountRepository
+  AccountPersistenceAdapter -->|uses| AccountRepositoryInMemory
+  AccountPersistenceAdapter -->|uses| ActivityRepositoryInMemory
+  AccountPersistenceAdapter -->|uses| AccountMapper
 ```
 
 ## Send Money Flow
@@ -70,28 +76,42 @@ sequenceDiagram
   participant L as LoadAccountPort
   participant W as UpdateAccountStatePort
   participant P as AccountPersistenceAdapter
-  participant R as SpringDataAccountRepository
+  participant R as AccountRepositoryInMemory
+  participant AR as ActivityRepositoryInMemory
+  participant M as AccountMapper
   participant A as Account (Domain)
 
   CR->>C: wiring
   CR->>S: wiring
   CR->>P: wiring
   CR->>R: wiring
+  CR->>AR: wiring
+  CR->>M: wiring
 
   C->>U: sendMoney(command)
   U->>S: sendMoney(command)
 
-  S->>L: loadAccount(sourceId)
+  S->>L: loadAccount(sourceId, baselineDate)
   L->>P: loadAccount
   P->>R: findById
   R-->>P: Account
+  P->>AR: findByOwnerSince
+  P->>AR: getWithdrawalBalanceUntil
+  P->>AR: getDepositBalanceUntil
+  P->>M: mapToDomainEntity
+  M-->>P: Account
   P-->>L: Account
   L-->>S: Account
 
-  S->>L: loadAccount(targetId)
+  S->>L: loadAccount(targetId, baselineDate)
   L->>P: loadAccount
   P->>R: findById
   R-->>P: Account
+  P->>AR: findByOwnerSince
+  P->>AR: getWithdrawalBalanceUntil
+  P->>AR: getDepositBalanceUntil
+  P->>M: mapToDomainEntity
+  M-->>P: Account
   P-->>L: Account
   L-->>S: Account
 
@@ -99,12 +119,12 @@ sequenceDiagram
   A-->>S: ok/false
 
   alt ok
-    S->>W: updateAccountState(source)
-    W->>P: updateAccountState
-    P->>R: save(source)
-    S->>W: updateAccountState(target)
-    W->>P: updateAccountState
-    P->>R: save(target)
+    S->>W: updateActivities(source)
+    W->>P: updateActivities
+    P->>AR: save(newActivity)
+    S->>W: updateActivities(target)
+    W->>P: updateActivities
+    P->>AR: save(newActivity)
   end
 
   S-->>U: boolean
@@ -118,6 +138,8 @@ Participants (code mapping):
 - `SendMoneyService`: `application/domain/service/SendMoneyService(ApplicationService).ts`
 - `LoadAccountPort`: `application/port/out/LoadAccountPort(OutputPort).ts`
 - `UpdateAccountStatePort`: `application/port/out/UpdateAccountStatePort(OutputPort).ts`
-- `AccountPersistenceAdapter`: `adapter/out/persistence/AccountPersistenceAdapter(PersistenceAdapter).ts`
-- `SpringDataAccountRepository`: `adapter/out/persistence/SpringDataAccountRepository(RepositoryImpl).ts`
+- `AccountPersistenceAdapter`: `adapter/out/persistence/adapter/AccountPersistenceAdapter(PersistenceAdapter).ts`
+- `AccountRepositoryInMemory`: `adapter/out/persistence/repository/AccountRepository.InMemory.ts`
+- `ActivityRepositoryInMemory`: `adapter/out/persistence/repository/ActivityRepository.InMemory.ts`
+- `AccountMapper`: `adapter/out/persistence/mapper/AccountMapper(Mapper).ts`
 - `Account`: `application/domain/model/Account(Entity).ts`

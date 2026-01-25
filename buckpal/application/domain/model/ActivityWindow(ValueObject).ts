@@ -4,6 +4,7 @@ import type { IActivity } from "./Activity(Entity)";
 export interface IActivityWindow {
   addActivity(activity: IActivity): void;
   calculateBalance(accountId: string): IMoney;
+  getActivities(): IActivity[];
 }
 
 export class ActivityWindow implements IActivityWindow {
@@ -15,6 +16,10 @@ export class ActivityWindow implements IActivityWindow {
 
   addActivity(activity: IActivity): void {
     this.activities.push(activity);
+  }
+
+  getActivities(): IActivity[] {
+    return [...this.activities];
   }
 
   calculateBalance(accountId: string): IMoney {

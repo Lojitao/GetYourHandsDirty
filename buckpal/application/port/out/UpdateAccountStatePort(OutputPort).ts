@@ -4,5 +4,5 @@ import type { IAccount } from "../../domain/model/Account(Entity)";
  * Output Port
  */
 export interface UpdateAccountStatePort {
-  updateAccountState(account: IAccount): void;
+  updateActivities(account: IAccount): void;
 }

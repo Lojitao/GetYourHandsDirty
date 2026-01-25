@@ -22,6 +22,13 @@ export class SendMoneyController {
     this.sendMoneyUseCase = sendMoneyUseCase;
   }
 
+  // 最短版：驗證/轉換輸入 -> 呼叫 Use Case -> 回傳 HTTP 結果。
+  // 5 行呼叫鏈（精簡）：
+  // Controller -> UseCase
+  // UseCase -> Out Port
+  // Out Port -> Persistence Adapter
+  // Adapter -> Repository
+  // Repository -> Data
   handle(request: SendMoneyHttpRequest): HttpResponse {
     if (!this.isAuthorized(request.headers)) {
       return { status: 401, body: { error: "Unauthorized" } };

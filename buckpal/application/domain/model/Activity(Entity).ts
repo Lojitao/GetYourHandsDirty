@@ -1,6 +1,7 @@
 import type { IMoney } from "../../../common/Money(ValueObject)";
 
 export interface IActivity {
+  readonly id: string | null;
   readonly ownerAccountId: string;
   readonly sourceAccountId: string;
   readonly targetAccountId: string;
@@ -9,6 +10,7 @@ export interface IActivity {
 }
 
 export class Activity implements IActivity {
+  readonly id: string | null;
   readonly ownerAccountId: string;
   readonly sourceAccountId: string;
   readonly targetAccountId: string;
@@ -20,8 +22,10 @@ export class Activity implements IActivity {
     sourceAccountId: string,
     targetAccountId: string,
     timestamp: Date,
-    money: IMoney
+    money: IMoney,
+    id: string | null = null
   ) {
+    this.id = id;
     this.ownerAccountId = ownerAccountId;
     this.sourceAccountId = sourceAccountId;
     this.targetAccountId = targetAccountId;

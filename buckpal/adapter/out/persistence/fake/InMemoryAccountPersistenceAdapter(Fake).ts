@@ -1,7 +1,11 @@
-import type { IAccount } from "../../../application/domain/model/Account(Entity)";
-import type { LoadAccountPort } from "../../../application/port/out/LoadAccountPort(OutputPort)";
-import type { UpdateAccountStatePort } from "../../../application/port/out/UpdateAccountStatePort(OutputPort)";
-import type { AccountSnapshot } from "./AccountRepository(RepositoryInterface)";
+import type { IAccount } from "../../../../application/domain/model/Account(Entity)";
+import type { LoadAccountPort } from "../../../../application/port/out/LoadAccountPort(OutputPort)";
+import type { UpdateAccountStatePort } from "../../../../application/port/out/UpdateAccountStatePort(OutputPort)";
+
+export interface AccountSnapshot {
+  id: string;
+  balance: number;
+}
 
 // In-memory fake for unit tests; implements output ports without IO.
 export class InMemoryAccountPersistenceAdapter
@@ -18,16 +22,15 @@ export class InMemoryAccountPersistenceAdapter
     this.updates = [];
   }
 
-  loadAccount(accountId: string): IAccount | null {
+  loadAccount(accountId: string, _baselineDate: Date): IAccount | null {
     return this.store.get(accountId) || null;
   }
 
-  updateAccountState(account: IAccount): void {
+  updateActivities(account: IAccount): void {
     this.store.set(account.id, account);
     this.updates.push(account.id);
   }
 
-  // 取得目前帳戶的快照資料，方便 Demo 或測試檢視。
   dump(): AccountSnapshot[] {
     return Array.from(this.store.values()).map(a => ({
       id: a.id,

@@ -4,14 +4,14 @@ import { ActivityWindow } from "./ActivityWindow(ValueObject)";
 import type { IActivityWindow } from "./ActivityWindow(ValueObject)";
 
 export interface IAccount {
-  id: string;
-  baselineBalance: IMoney;
-  activityWindow: IActivityWindow;
-  calculateBalance(): IMoney;
-  withdraw(money: IMoney, targetAccountId: string): boolean;
-  mayWithdraw(money: IMoney): boolean;
-  deposit(money: IMoney, sourceAccountId: string): void;
-  sendMoneyTo(targetAccount: IAccount, money: IMoney): boolean;
+  id: string; // 帳戶識別碼
+  baselineBalance: IMoney; // 基準餘額（baseline）
+  activityWindow: IActivityWindow; // 活動視窗（近期交易集合）
+  calculateBalance(): IMoney; // 計算目前餘額
+  withdraw(money: IMoney, targetAccountId: string): boolean; // 提款（可能失敗）
+  mayWithdraw(money: IMoney): boolean; // 檢查是否可提款
+  deposit(money: IMoney, sourceAccountId: string): void; // 入帳
+  sendMoneyTo(targetAccount: IAccount, money: IMoney): boolean; // 轉帳（提款成功才會入帳對方）
 }
 
 export class Account implements IAccount {
